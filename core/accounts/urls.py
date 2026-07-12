@@ -4,7 +4,8 @@ from .views import (
     CustomLoginView,
     CustomLogoutView,
     PasswordResetRequestView,
-    PasswordResetConfirmView
+    PasswordResetConfirmView,
+    ProfileView
 )
 
 
@@ -20,4 +21,5 @@ urlpatterns = [
         PasswordResetConfirmView.as_view(),
         name='password_reset_confirm'
     ),
+    path('profile/', ProfileView.as_view(), name='profile'),
 ]
