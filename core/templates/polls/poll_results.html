@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ poll.question|truncatechars:60 }} | Rayger</title>
+    <link rel="stylesheet" href="{% static 'css/polls/poll_results.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>{{ poll.question }}</h1>
+                <p class="total-votes">Total Votes: <strong>{{ total_votes }}</strong></p>
+            </div>
+
+            <div class="chart-wrapper">
+                <canvas id="pollPieChart"></canvas>
+            </div>
+
+            <div class="results-list">
+                {% for option in options %}
+                <div class="result-item">
+                    <div class="option-info">
+                        <span class="option-text">{{ option.text }}</span>
+                        <span class="percentage">{{ option.percentage }}%</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" style="width: {{ option.percentage }}%"></div>
+                    </div>
+                    <span class="votes">{{ option.votes }} votes</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <a href="{% url 'polls:poll_list' %}" class="btn-back">← Back to Polls</a>
+        </div>
+    </div>
+
+    {{ chart_data|json_script:"chart-data" }}
+    <script src="{% static 'js/polls/poll_results.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+    font-family: 'Tahoma', 'Arial', sans-serif;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 700px;
+    margin: 20px auto 0;
+}
+
+.card {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #334155;
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+}
+
+.poll-meta {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.poll-meta i {
+    color: #475569;
+    margin-right: 4px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 24px;
+    line-height: 1.4;
+    margin-bottom: 16px;
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: fit-content;
+    margin: 0 auto 24px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.badge-owner {
+    background: rgba(234, 179, 8, 0.12);
+    color: #fde68a;
+    border: 1px solid rgba(234, 179, 8, 0.35);
+}
+
+.badge-voted {
+    background: rgba(34, 197, 94, 0.12);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+/* Status box (already voted / is author) */
+.status-box {
+    text-align: center;
+    background: #1e2937;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 28px 24px;
+}
+
+.status-box i {
+    font-size: 24px;
+    color: #60a5fa;
+    margin-bottom: 10px;
+}
+
+.status-box p {
+    color: #94a3b8;
+    font-size: 15px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.btn-results {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.btn-results:hover {
+    background: #1d4ed8;
+}
+
+/* Voting options */
+.options {
+    margin-bottom: 24px;
+}
+
+.option-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #1e2937;
+    padding: 16px 18px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid #475569;
+}
+
+.option-label:hover {
+    border-color: #60a5fa;
+    background: #24344d;
+}
+
+.option-label input {
+    display: none;
+}
+
+.radio-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #64748b;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s;
+}
+
+.option-label input:checked ~ .radio-circle {
+    border-color: #3b82f6;
+}
+
+.option-label input:checked ~ .radio-circle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3b82f6;
+}
+
+.option-label.selected {
+    border-color: #3b82f6;
+    background: #24344d;
+}
+
+.option-text {
+    font-size: 16px;
+}
+
+.btn {
+    width: 100%;
+    padding: 16px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}
+
+/* Delete section */
+.divider {
+    height: 1px;
+    background: #334155;
+    margin: 28px 0 20px;
+}
+
+.delete-form {
+    text-align: center;
+}
+
+.btn-delete {
+    background: transparent;
+    border: 1px solid #7f1d1d;
+    color: #f87171;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-delete:hover {
+    background: #7f1d1d;
+    color: white;
+}

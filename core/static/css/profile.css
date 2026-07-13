@@ -8,16 +8,13 @@ body {
     background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
     font-family: 'Tahoma', 'Arial', sans-serif;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     padding: 20px;
     color: #e2e8f0;
 }
 
 .container {
     max-width: 420px;
-    width: 100%;
+    margin: 40px auto 0;
 }
 
 .card {
@@ -30,37 +27,61 @@ body {
     text-align: center;
 }
 
-.logo h1 {
-    font-size: 42px;
-    font-weight: 800;
-    letter-spacing: 4px;
-    background: linear-gradient(to right, #60a5fa, #a5b4fc);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.profile-info {
-    margin: 30px 0;
-}
-
 .avatar {
+    font-size: 70px;
     color: #60a5fa;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
+}
+
+.email {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
 }
 
 .username {
     color: #94a3b8;
-    font-size: 18px;
-    margin-bottom: 20px;
+    font-size: 15px;
+    margin-bottom: 30px;
+}
+
+.info-section {
+    margin-bottom: 30px;
 }
 
 .info-row {
     background: #1e2937;
-    padding: 12px 16px;
+    padding: 14px 18px;
     border-radius: 12px;
     margin-bottom: 10px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    border: 1px solid #334155;
+}
+
+.info-label {
+    color: #94a3b8;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-label i {
+    color: #60a5fa;
+    width: 16px;
+}
+
+.info-value {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .btn {
@@ -68,10 +89,23 @@ body {
     padding: 14px;
     border: none;
     border-radius: 12px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    margin-top: 20px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-secondary {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+.btn-secondary:hover {
+    background: #475569;
 }
 
 .btn-danger {

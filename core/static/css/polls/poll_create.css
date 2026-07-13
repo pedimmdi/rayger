@@ -1,0 +1,131 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+    font-family: 'Tahoma', 'Arial', sans-serif;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 700px;
+    margin: 20px auto 0;
+}
+
+.card {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #334155;
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 28px;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #cbd5e1;
+    font-size: 15px;
+}
+
+.form-group textarea {
+    width: 100%;
+    padding: 16px;
+    background: #1e2937;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    color: white;
+    min-height: 100px;
+    resize: vertical;
+    font-size: 18px;
+}
+
+.options-section {
+    margin-bottom: 30px;
+}
+
+.options-section label {
+    display: block;
+    margin-bottom: 12px;
+    color: #cbd5e1;
+    font-size: 15px;
+}
+
+.option-input {
+    margin-bottom: 12px;
+}
+
+.option-input.hidden {
+    display: none;
+}
+
+.option-input input {
+    width: 100%;
+    padding: 16px;
+    background: #1e2937;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    color: white;
+    font-size: 17px;
+}
+
+.btn-add-option {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px dashed #475569;
+    color: #94a3b8;
+    border-radius: 12px;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-add-option:hover {
+    border-color: #60a5fa;
+    color: #60a5fa;
+}
+
+.btn-add-option:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn-add-option:disabled:hover {
+    border-color: #475569;
+    color: #94a3b8;
+}
+
+.btn {
+    width: 100%;
+    padding: 16px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}

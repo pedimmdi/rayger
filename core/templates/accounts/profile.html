@@ -6,31 +6,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile | Rayger</title>
     <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'css/header.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
+    {% include 'partials/header.html' %}
+
     <div class="container">
         <div class="card">
-            <div class="logo">
-                <h1>RAYGER</h1>
-                <p>My Profile</p>
+            <div class="avatar">
+                <i class="fas fa-user-circle"></i>
             </div>
 
-            <div class="profile-info">
-                <div class="avatar">
-                    <i class="fas fa-user-circle fa-5x"></i>
-                </div>
-                
-                <h2>{{ user.email }}</h2>
-                <p class="username">@{{ user.username }}</p>
-                
+            <h2 class="email">{{ user.email }}</h2>
+            <p class="username">@{{ user.username }}</p>
+
+            <div class="info-section">
                 <div class="info-row">
-                    <strong>Member since:</strong>
-                    <span>{{ user.date_joined|date:"M d, Y" }}</span>
+                    <span class="info-label"><i class="fas fa-calendar"></i> Member since</span>
+                    <span class="info-value">{{ user.date_joined|date:"M d, Y" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-poll"></i> Polls created</span>
+                    <span class="info-value">{{ user.created_polls.count }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-check-circle"></i> Votes cast</span>
+                    <span class="info-value">{{ user.votes.count }}</span>
                 </div>
             </div>
 
             <div class="actions">
+                <a href="{% url 'polls:poll_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-poll"></i> Polls
+                </a>
                 <form method="post" action="{% url 'accounts:logout' %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger">
