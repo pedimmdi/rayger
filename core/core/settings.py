@@ -63,6 +63,9 @@ REST_FRAMEWORK = {
         'user': '60/minute',
         'register': '5/hour',
         'login': '10/minute',
+        'poll_list': '30/minute',
+        'poll_create': '10/hour',
+        'poll_vote': '20/minute',
     },
 }
 

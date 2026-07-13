@@ -28,7 +28,7 @@ class RegisterView(CreateView):
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect('home')
+            return redirect('poll_list')
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
@@ -50,7 +50,7 @@ class CustomLogoutView(LogoutView):
 class PasswordResetRequestView(View):
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect('home')
+            return redirect('poll_list')
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request):
@@ -93,7 +93,7 @@ class PasswordResetRequestView(View):
 class PasswordResetConfirmView(View):
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect('home')
+            return redirect('poll_list')
 
         uidb64 = kwargs.get('uidb64')
         token = kwargs.get('token')

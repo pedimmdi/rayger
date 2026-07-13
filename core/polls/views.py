@@ -13,7 +13,7 @@ class PollListView(ListView):
     template_name = 'polls/poll_list.html'
     context_object_name = 'polls'
     ordering = ['-created_at']
-    paginate_by = 10
+    paginate_by = 100
 
     def get_queryset(self):
         return Poll.objects.filter(is_active=True)
