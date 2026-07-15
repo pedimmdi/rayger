@@ -54,6 +54,44 @@ h1 {
     font-size: 18px;
 }
 
+.form-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.form-group.half {
+    flex: 1;
+    min-width: 200px;
+}
+
+.form-group select,
+.form-group input[type="datetime-local"] {
+    width: 100%;
+    padding: 14px;
+    background: #1e2937;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    color: white;
+    font-size: 15px;
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 25px;
+    color: #cbd5e1;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.checkbox-row input {
+    width: 18px;
+    height: 18px;
+    accent-color: #3b82f6;
+}
+
 .options-section {
     margin-bottom: 30px;
 }

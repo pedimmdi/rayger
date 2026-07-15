@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{% static 'css/polls/poll_detail.css' %}">
     <link rel="stylesheet" href="{% static 'css/messages.css' %}">
     <link rel="stylesheet" href="{% static 'css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -19,15 +20,31 @@
             <div class="poll-meta">
                 <span><i class="fas fa-user"></i> {{ poll.author }}</span>
                 <span><i class="fas fa-calendar"></i> {{ poll.created_at|date:"M d, Y" }}</span>
+                {% if poll.category %}
+                    <span><i class="fas fa-tag"></i> {{ poll.category.name }}</span>
+                {% endif %}
+                {% if poll.expires_at %}
+                    <span><i class="fas fa-hourglass-half"></i>
+                        {% if poll.is_expired %}Closed{% else %}Closes {{ poll.expires_at|date:"M d, Y H:i" }}{% endif %}
+                    </span>
+                {% endif %}
             </div>
 
             <h1>{{ poll.question }}</h1>
 
-            {% if is_author %}
-                <span class="badge badge-owner"><i class="fas fa-crown"></i> Your Poll</span>
-            {% elif has_voted %}
-                <span class="badge badge-voted"><i class="fas fa-check"></i> You Voted</span>
-            {% endif %}
+            <div class="badges">
+                {% if is_author %}
+                    <span class="badge badge-owner"><i class="fas fa-crown"></i> Your Poll</span>
+                {% elif has_voted %}
+                    <span class="badge badge-voted"><i class="fas fa-check"></i> You Voted</span>
+                {% endif %}
+                {% if poll.is_expired %}
+                    <span class="badge badge-closed"><i class="fas fa-lock"></i> Closed</span>
+                {% endif %}
+                {% if poll.allow_multiple %}
+                    <span class="badge badge-multi"><i class="fas fa-list-check"></i> Multiple Choice</span>
+                {% endif %}
+            </div>
 
             {% if messages %}
                 <div class="messages">
@@ -37,12 +54,14 @@
                 </div>
             {% endif %}
 
-            {% if is_author or has_voted %}
+            {% if not can_vote %}
                 <div class="status-box">
                     <i class="fas fa-info-circle"></i>
                     <p>
                         {% if is_author %}
                             This is your poll. You cannot vote on it, but you can view the results.
+                        {% elif poll.is_expired %}
+                            This poll has closed and is no longer accepting votes.
                         {% else %}
                             You have already voted in this poll.
                         {% endif %}
@@ -52,13 +71,17 @@
                     </a>
                 </div>
             {% else %}
-                <form method="post" class="vote-form">
+                <form method="post" action="{% url 'polls:poll_detail' poll.pk %}" class="vote-form">
                     {% csrf_token %}
                     <div class="options">
                         {% for option in poll.options.all %}
                             <label class="option-label">
-                                <input type="radio" name="option" value="{{ option.id }}" required>
-                                <span class="radio-circle"></span>
+                                {% if poll.allow_multiple %}
+                                    <input type="checkbox" name="option" value="{{ option.id }}">
+                                {% else %}
+                                    <input type="radio" name="option" value="{{ option.id }}" required>
+                                {% endif %}
+                                <span class="radio-circle {% if poll.allow_multiple %}checkbox-circle{% endif %}"></span>
                                 <span class="option-text">{{ option.text }}</span>
                             </label>
                         {% endfor %}
@@ -67,6 +90,14 @@
                         <i class="fas fa-check-circle"></i> Submit Vote
                     </button>
                 </form>
+            {% endif %}
+
+            {% if is_author and not poll.has_votes %}
+                <div class="owner-actions">
+                    <a href="{% url 'polls:poll_edit' poll.pk %}" class="btn-edit">
+                        <i class="fas fa-pen"></i> Edit Poll
+                    </a>
+                </div>
             {% endif %}
 
             {% if is_author %}
@@ -80,8 +111,43 @@
                     </button>
                 </form>
             {% endif %}
+
+            <div class="divider"></div>
+
+            <div class="comments-section">
+                <h2><i class="fas fa-comments"></i> Comments ({{ comments|length }})</h2>
+
+                <form method="post" action="{% url 'polls:comment_create' poll.pk %}" class="comment-form">
+                    {% csrf_token %}
+                    {{ comment_form.text }}
+                    <button type="submit" class="btn-comment">Post Comment</button>
+                </form>
+
+                <div class="comments-list">
+                    {% for comment in comments %}
+                        <div class="comment-item">
+                            <div class="comment-header">
+                                <span class="comment-user"><i class="fas fa-user-circle"></i> {{ comment.user.email }}</span>
+                                <span class="comment-date">{{ comment.created_at|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <p class="comment-text">{{ comment.text }}</p>
+                            {% if comment.user == user %}
+                                <form method="post" action="{% url 'polls:comment_delete' poll.pk comment.id %}"
+                                      onsubmit="return confirm('Delete this comment?');" class="comment-delete-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="comment-delete-btn"><i class="fas fa-trash"></i></button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p class="empty-message">No comments yet. Be the first to comment!</p>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
     </div>
+
+    {% include 'partials/footer.html' %}
 
     <script src="{% static 'js/polls/poll_detail.js' %}"></script>
     <script src="{% static 'js/messages.js' %}"></script>

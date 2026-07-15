@@ -7,6 +7,7 @@
     <title>Profile | Rayger</title>
     <link rel="stylesheet" href="{% static 'css/profile.css' %}">
     <link rel="stylesheet" href="{% static 'css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -37,8 +38,8 @@
             </div>
 
             <div class="actions">
-                <a href="{% url 'polls:poll_list' %}" class="btn btn-secondary">
-                    <i class="fas fa-poll"></i> Polls
+                <a href="{% url 'polls:my_polls' %}" class="btn btn-secondary">
+                    <i class="fas fa-poll"></i> My Polls
                 </a>
                 <form method="post" action="{% url 'accounts:logout' %}">
                     {% csrf_token %}
@@ -50,6 +51,7 @@
         </div>
     </div>
 
+    {% include 'partials/footer.html' %}
     <script src="{% static 'js/profile.js' %}"></script>
 </body>
 </html>

@@ -27,7 +27,8 @@ body {
 
 .poll-meta {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 16px;
     justify-content: center;
     color: #64748b;
     font-size: 13px;
@@ -46,13 +47,19 @@ h1 {
     margin-bottom: 16px;
 }
 
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
 .badge {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 6px;
     width: fit-content;
-    margin: 0 auto 24px;
     padding: 6px 16px;
     border-radius: 999px;
     font-size: 13px;
@@ -71,7 +78,18 @@ h1 {
     border: 1px solid rgba(34, 197, 94, 0.35);
 }
 
-/* Status box (already voted / is author) */
+.badge-closed {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.badge-multi {
+    background: rgba(59, 130, 246, 0.12);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
 .status-box {
     text-align: center;
     background: #1e2937;
@@ -111,7 +129,6 @@ h1 {
     background: #1d4ed8;
 }
 
-/* Voting options */
 .options {
     margin-bottom: 24px;
 }
@@ -148,6 +165,10 @@ h1 {
     transition: all 0.2s;
 }
 
+.radio-circle.checkbox-circle {
+    border-radius: 6px;
+}
+
 .option-label input:checked ~ .radio-circle {
     border-color: #3b82f6;
 }
@@ -159,8 +180,12 @@ h1 {
     left: 3px;
     width: 10px;
     height: 10px;
-    border-radius: 50%;
     background: #3b82f6;
+    border-radius: 50%;
+}
+
+.radio-circle.checkbox-circle::after {
+    border-radius: 2px;
 }
 
 .option-label.selected {
@@ -192,7 +217,30 @@ h1 {
     background: #1d4ed8;
 }
 
-/* Delete section */
+.owner-actions {
+    margin-top: 20px;
+}
+
+.btn-edit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid #3b82f6;
+    color: #93c5fd;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.btn-edit:hover {
+    background: rgba(59, 130, 246, 0.12);
+}
+
 .divider {
     height: 1px;
     background: #334155;
@@ -220,4 +268,113 @@ h1 {
 .btn-delete:hover {
     background: #7f1d1d;
     color: white;
+}
+
+.comments-section h2 {
+    font-size: 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cbd5e1;
+}
+
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.comment-form textarea {
+    width: 100%;
+    min-height: 70px;
+    padding: 12px 14px;
+    background: #1e2937;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    color: white;
+    font-size: 14px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.btn-comment {
+    align-self: flex-end;
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-comment:hover {
+    background: #1d4ed8;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.comment-item {
+    background: #1e2937;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.comment-user {
+    color: #93c5fd;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.comment-date {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.comment-text {
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: break-word;
+}
+
+.comment-delete-form {
+    margin-top: 8px;
+    text-align: right;
+}
+
+.comment-delete-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.comment-delete-btn:hover {
+    color: #f87171;
+}
+
+.empty-message {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+    font-size: 14px;
 }

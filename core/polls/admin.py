@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Poll, Option, Vote
+from .models import Poll, Option, Vote, Category, Comment
 
 
 class OptionInline(admin.TabularInline):
@@ -7,10 +7,16 @@ class OptionInline(admin.TabularInline):
     extra = 1
 
 
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ('name', 'slug')
+    prepopulated_fields = {'slug': ('name',)}
+
+
 @admin.register(Poll)
 class PollAdmin(admin.ModelAdmin):
-    list_display = ('question', 'author', 'created_at', 'is_active')
-    list_filter = ('is_active', 'created_at')
+    list_display = ('question', 'author', 'category', 'created_at', 'expires_at', 'allow_multiple', 'is_active')
+    list_filter = ('is_active', 'allow_multiple', 'category')
     search_fields = ('question', 'author__email')
     inlines = [OptionInline]
 
@@ -27,3 +33,9 @@ class VoteAdmin(admin.ModelAdmin):
     list_display = ('user', 'poll', 'option', 'voted_at')
     list_filter = ('poll',)
     readonly_fields = ('user', 'poll', 'option', 'voted_at')
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display = ('user', 'poll', 'text', 'created_at')
+    search_fields = ('text', 'user__email')

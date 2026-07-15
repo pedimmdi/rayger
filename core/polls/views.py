@@ -1,22 +1,57 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
-from django.views.generic import ListView, View
-from django.db import models, IntegrityError
-from django.db.models import F
-from .models import Poll, Option, Vote
-from .forms import PollCreateForm
+from django.views.generic import ListView, View, TemplateView
+from django.db import IntegrityError, transaction
+from django.db.models import F, Sum, Value, IntegerField
+from django.db.models.functions import Coalesce
+from django.utils import timezone
+from .models import Poll, Option, Vote, Category, Comment
+from .forms import PollCreateForm, PollEditForm, CommentForm
+
+
+def _annotate_votes(queryset):
+    return queryset.annotate(
+        total_votes=Coalesce(Sum('options__votes'), Value(0), output_field=IntegerField())
+    )
 
 
 class PollListView(ListView):
     model = Poll
     template_name = 'polls/poll_list.html'
     context_object_name = 'polls'
-    ordering = ['-created_at']
-    paginate_by = 100
+    paginate_by = 10
 
     def get_queryset(self):
-        return Poll.objects.filter(is_active=True)
+        queryset = _annotate_votes(Poll.objects.filter(is_active=True))
+
+        query = self.request.GET.get('q', '').strip()
+        if query:
+            queryset = queryset.filter(question__icontains=query)
+
+        category_slug = self.request.GET.get('category', '').strip()
+        if category_slug:
+            queryset = queryset.filter(category__slug=category_slug)
+
+        sort = self.request.GET.get('sort', 'newest')
+        if sort == 'trending':
+            queryset = queryset.order_by('-total_votes', '-created_at')
+        elif sort == 'ending_soon':
+            queryset = queryset.filter(
+                expires_at__isnull=False, expires_at__gt=timezone.now()
+            ).order_by('expires_at')
+        else:
+            queryset = queryset.order_by('-created_at')
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['categories'] = Category.objects.all()
+        context['current_query'] = self.request.GET.get('q', '')
+        context['current_category'] = self.request.GET.get('category', '')
+        context['current_sort'] = self.request.GET.get('sort', 'newest')
+        return context
 
 
 class PollCreateView(LoginRequiredMixin, View):
@@ -31,6 +66,9 @@ class PollCreateView(LoginRequiredMixin, View):
         if form.is_valid():
             poll = Poll.objects.create(
                 question=form.cleaned_data['question'],
+                category=form.cleaned_data['category'],
+                allow_multiple=form.cleaned_data['allow_multiple'],
+                expires_at=form.cleaned_data['expires_at'],
                 author=request.user
             )
 
@@ -41,6 +79,59 @@ class PollCreateView(LoginRequiredMixin, View):
             return redirect('polls:poll_detail', pk=poll.pk)
 
         return render(request, 'polls/poll_create.html', {'form': form})
+
+
+class PollUpdateView(LoginRequiredMixin, View):
+    login_url = 'accounts:login'
+
+    def _get_editable_poll(self, request, pk):
+        poll = get_object_or_404(Poll, pk=pk)
+        if poll.author != request.user:
+            return None, "you are not allowed to edit this poll"
+        if poll.has_votes:
+            return None, "cannot edit a poll that already has votes"
+        return poll, None
+
+    def get(self, request, pk):
+        poll, error = self._get_editable_poll(request, pk)
+        if error:
+            messages.error(request, error)
+            return redirect('polls:poll_detail', pk=pk)
+
+        initial = {
+            'question': poll.question,
+            'category': poll.category,
+            'allow_multiple': poll.allow_multiple,
+            'expires_at': poll.expires_at,
+        }
+        for i, option in enumerate(poll.options.all()):
+            initial[f'option_{i}'] = option.text
+
+        form = PollEditForm(initial=initial)
+        return render(request, 'polls/poll_edit.html', {'form': form, 'poll': poll})
+
+    def post(self, request, pk):
+        poll, error = self._get_editable_poll(request, pk)
+        if error:
+            messages.error(request, error)
+            return redirect('polls:poll_detail', pk=pk)
+
+        form = PollEditForm(request.POST)
+        if form.is_valid():
+            poll.question = form.cleaned_data['question']
+            poll.category = form.cleaned_data['category']
+            poll.allow_multiple = form.cleaned_data['allow_multiple']
+            poll.expires_at = form.cleaned_data['expires_at']
+            poll.save()
+
+            poll.options.all().delete()
+            for option_text in form.cleaned_options:
+                Option.objects.create(poll=poll, text=option_text)
+
+            messages.success(request, "poll updated successfully")
+            return redirect('polls:poll_detail', pk=poll.pk)
+
+        return render(request, 'polls/poll_edit.html', {'form': form, 'poll': poll})
 
 
 class PollDetailView(LoginRequiredMixin, View):
@@ -55,6 +146,9 @@ class PollDetailView(LoginRequiredMixin, View):
             'poll': poll,
             'has_voted': has_voted,
             'is_author': is_author,
+            'can_vote': not is_author and not has_voted and poll.is_open,
+            'comments': poll.comments.select_related('user').all(),
+            'comment_form': CommentForm(),
         }
         return render(request, 'polls/poll_detail.html', context)
 
@@ -65,21 +159,35 @@ class PollDetailView(LoginRequiredMixin, View):
             messages.error(request, "you cannot vote on your own poll")
             return redirect('polls:poll_detail', pk=poll.pk)
 
-        option_id = request.POST.get('option')
-        if not option_id:
-            messages.error(request, "please select an option")
+        if poll.is_expired:
+            messages.error(request, "this poll has closed and is no longer accepting votes")
             return redirect('polls:poll_detail', pk=poll.pk)
 
-        option = get_object_or_404(Option, id=option_id, poll=poll)
-
-        try:
-            Vote.objects.create(user=request.user, poll=poll, option=option)
-        except IntegrityError:
+        if Vote.objects.filter(user=request.user, poll=poll).exists():
             messages.error(request, "you have already voted in this poll")
             return redirect('polls:poll_detail', pk=poll.pk)
 
-        option.votes = F('votes') + 1
-        option.save(update_fields=['votes'])
+        option_ids = request.POST.getlist('option')
+        if not option_ids:
+            messages.error(request, "please select an option")
+            return redirect('polls:poll_detail', pk=poll.pk)
+
+        if not poll.allow_multiple and len(option_ids) > 1:
+            option_ids = option_ids[:1]
+
+        options = Option.objects.filter(id__in=option_ids, poll=poll)
+        if not options.exists():
+            messages.error(request, "invalid option selected")
+            return redirect('polls:poll_detail', pk=poll.pk)
+
+        try:
+            with transaction.atomic():
+                for option in options:
+                    Vote.objects.create(user=request.user, poll=poll, option=option)
+                    Option.objects.filter(pk=option.pk).update(votes=F('votes') + 1)
+        except IntegrityError:
+            messages.error(request, "you have already voted in this poll")
+            return redirect('polls:poll_detail', pk=poll.pk)
 
         messages.success(request, "your vote has been recorded")
         return redirect('polls:poll_results', pk=poll.pk)
@@ -123,3 +231,59 @@ class PollDeleteView(LoginRequiredMixin, View):
         poll.delete()
         messages.success(request, "poll deleted successfully")
         return redirect('polls:poll_list')
+
+
+class CommentCreateView(LoginRequiredMixin, View):
+    login_url = 'accounts:login'
+
+    def post(self, request, pk):
+        poll = get_object_or_404(Poll, pk=pk, is_active=True)
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            Comment.objects.create(poll=poll, user=request.user, text=form.cleaned_data['text'])
+            messages.success(request, "comment posted")
+        else:
+            messages.error(request, "comment cannot be empty")
+        return redirect('polls:poll_detail', pk=poll.pk)
+
+
+class CommentDeleteView(LoginRequiredMixin, View):
+    login_url = 'accounts:login'
+
+    def post(self, request, pk, comment_id):
+        comment = get_object_or_404(Comment, pk=comment_id, poll_id=pk)
+        if comment.user != request.user:
+            messages.error(request, "you are not allowed to delete this comment")
+            return redirect('polls:poll_detail', pk=pk)
+        comment.delete()
+        messages.success(request, "comment deleted")
+        return redirect('polls:poll_detail', pk=pk)
+
+
+class MyPollsView(LoginRequiredMixin, TemplateView):
+    template_name = 'polls/my_polls.html'
+    login_url = 'accounts:login'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        polls = list(_annotate_votes(
+            Poll.objects.filter(author=self.request.user)
+        ).order_by('-created_at'))
+
+        total_polls = len(polls)
+        total_votes_received = sum(p.total_votes for p in polls)
+        most_voted_poll = max(polls, key=lambda p: p.total_votes) if polls else None
+
+        chart_data = [
+            {'label': p.question[:25], 'votes': p.total_votes} for p in polls
+        ]
+
+        context.update({
+            'polls': polls,
+            'total_polls': total_polls,
+            'total_votes_received': total_votes_received,
+            'most_voted_poll': most_voted_poll,
+            'chart_data': chart_data,
+        })
+        return context

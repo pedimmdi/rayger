@@ -5,55 +5,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Polls | Rayger</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'css/polls/poll_list.css' %}">
-    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
     <link rel="stylesheet" href="{% static 'css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
     {% include 'partials/header.html' %}
+
     <div class="container">
         <div class="header">
             <h1>Polls</h1>
             <a href="{% url 'polls:poll_create' %}" class="btn btn-primary">Create New Poll</a>
         </div>
-        {% if messages %}
-            <div class="messages">
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+
+        <form method="get" class="filters-bar">
+            <input type="text" name="q" placeholder="Search polls..." value="{{ current_query }}">
+
+            <select name="category">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                    <option value="{{ category.slug }}" {% if current_category == category.slug %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
                 {% endfor %}
-            </div>
-        {% endif %}
+            </select>
+
+            <select name="sort">
+                <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="trending" {% if current_sort == 'trending' %}selected{% endif %}>Trending</option>
+                <option value="ending_soon" {% if current_sort == 'ending_soon' %}selected{% endif %}>Ending Soon</option>
+            </select>
+
+            <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Apply</button>
+        </form>
+
         <div class="polls-grid">
             {% for poll in polls %}
                 <div class="poll-card">
+                    {% if poll.category %}
+                        <span class="category-tag">{{ poll.category.name }}</span>
+                    {% endif %}
+                    {% if poll.is_expired %}
+                        <span class="closed-tag"><i class="fas fa-lock"></i> Closed</span>
+                    {% endif %}
+
                     <p class="question">{{ poll.question }}</p>
                     <div class="meta">
-                        <span>by {{ poll.author }}</span>
-                        <span>{{ poll.created_at|date:"d M" }}</span>
+                        <span><i class="fas fa-user"></i> {{ poll.author }}</span>
+                        <span><i class="fas fa-check-circle"></i> {{ poll.total_votes }} votes</span>
+                        <span><i class="fas fa-calendar"></i> {{ poll.created_at|date:"d M" }}</span>
                     </div>
-                    <a href="{% url 'polls:poll_detail' poll.pk %}" class="btn btn-secondary">Vote Now</a>
+                    <a href="{% url 'polls:poll_detail' poll.pk %}" class="btn btn-secondary">
+                        {% if poll.is_expired %}View Results{% else %}Vote Now{% endif %}
+                    </a>
                 </div>
             {% empty %}
-                <p>No polls available yet.</p>
+                <p>No polls found.</p>
             {% endfor %}
         </div>
+
         {% if is_paginated %}
             <div class="pagination">
                 {% if page_obj.has_previous %}
-                    <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    <a href="?page={{ page_obj.previous_page_number }}&q={{ current_query }}&category={{ current_category }}&sort={{ current_sort }}">Previous</a>
                 {% endif %}
-
                 <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-
                 {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                    <a href="?page={{ page_obj.next_page_number }}&q={{ current_query }}&category={{ current_category }}&sort={{ current_sort }}">Next</a>
                 {% endif %}
             </div>
         {% endif %}
     </div>
 
+    {% include 'partials/footer.html' %}
+
     <script src="{% static 'js/polls/poll_list.js' %}"></script>
-    <script src="{% static 'js/messages.js' %}"></script>
 </body>
 </html>

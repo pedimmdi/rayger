@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Poll | Rayger</title>
+    <link rel="stylesheet" href="{% static 'css/polls/poll_create.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
+    <link rel="stylesheet" href="{% static 'css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    {% include 'partials/header.html' %}
+
+    <div class="container">
+        <div class="card">
+            <h1>Edit Poll</h1>
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Question</label>
+                    {{ form.question }}
+                    {% if form.question.errors %}
+                        <div class="field-error">{{ form.question.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>Category (optional)</label>
+                        {{ form.category }}
+                    </div>
+                    <div class="form-group half">
+                        <label>Closes at (optional)</label>
+                        {{ form.expires_at }}
+                        {% if form.expires_at.errors %}
+                            <div class="field-error">{{ form.expires_at.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <label class="checkbox-row">
+                    {{ form.allow_multiple }}
+                    <span>Allow selecting multiple options</span>
+                </label>
+
+                <div class="options-section">
+                    <label>Options (at least 2)</label>
+
+                    <div class="option-input" data-option-index="0">{{ form.option_0 }}</div>
+                    <div class="option-input" data-option-index="1">{{ form.option_1 }}</div>
+                    <div class="option-input {% if not form.option_2.value %}hidden{% endif %}" data-option-index="2">{{ form.option_2 }}</div>
+                    <div class="option-input {% if not form.option_3.value %}hidden{% endif %}" data-option-index="3">{{ form.option_3 }}</div>
+                    <div class="option-input {% if not form.option_4.value %}hidden{% endif %}" data-option-index="4">{{ form.option_4 }}</div>
+                    <div class="option-input {% if not form.option_5.value %}hidden{% endif %}" data-option-index="5">{{ form.option_5 }}</div>
+                    <div class="option-input {% if not form.option_6.value %}hidden{% endif %}" data-option-index="6">{{ form.option_6 }}</div>
+                    <div class="option-input {% if not form.option_7.value %}hidden{% endif %}" data-option-index="7">{{ form.option_7 }}</div>
+
+                    <button type="button" id="add-option-btn" class="btn-add-option">
+                        <i class="fas fa-plus"></i> Add Option
+                    </button>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    {% include 'partials/footer.html' %}
+
+    <script src="{% static 'js/polls/poll_create.js' %}"></script>
+    <script src="{% static 'js/messages.js' %}"></script>
+</body>
+</html>

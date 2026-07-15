@@ -5,17 +5,36 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.throttling import ScopedRateThrottle
 from django.shortcuts import get_object_or_404
-from django.db import IntegrityError
-from django.db.models import F
+from django.db import IntegrityError, transaction
+from django.db.models import F, Sum, Value, IntegerField
+from django.db.models.functions import Coalesce
+from django.utils import timezone
 
-from ...models import Poll, Option, Vote
+from ...models import Poll, Option, Vote, Category, Comment
 from .serializers import (
     PollListSerializer,
     PollDetailSerializer,
     PollCreateSerializer,
+    PollUpdateSerializer,
     PollResultSerializer,
+    MyPollSerializer,
+    CategorySerializer,
+    CommentSerializer,
 )
 from .pagination import PollPagination
+
+
+def _annotate_votes(queryset):
+    return queryset.annotate(
+        total_votes=Coalesce(Sum('options__votes'), Value(0), output_field=IntegerField())
+    )
+
+
+class CategoryListAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(CategorySerializer(Category.objects.all(), many=True).data)
 
 
 class PollListCreateAPIView(ListCreateAPIView):
@@ -24,7 +43,27 @@ class PollListCreateAPIView(ListCreateAPIView):
     throttle_classes = [ScopedRateThrottle]
 
     def get_queryset(self):
-        return Poll.objects.filter(is_active=True)
+        queryset = _annotate_votes(Poll.objects.filter(is_active=True))
+
+        query = self.request.query_params.get('q', '').strip()
+        if query:
+            queryset = queryset.filter(question__icontains=query)
+
+        category_slug = self.request.query_params.get('category', '').strip()
+        if category_slug:
+            queryset = queryset.filter(category__slug=category_slug)
+
+        sort = self.request.query_params.get('sort', 'newest')
+        if sort == 'trending':
+            queryset = queryset.order_by('-total_votes', '-created_at')
+        elif sort == 'ending_soon':
+            queryset = queryset.filter(
+                expires_at__isnull=False, expires_at__gt=timezone.now()
+            ).order_by('expires_at')
+        else:
+            queryset = queryset.order_by('-created_at')
+
+        return queryset
 
     def get_serializer_class(self):
         if self.request.method == 'POST':
@@ -47,51 +86,71 @@ class PollDetailAPIView(APIView):
 
     def get(self, request, pk):
         poll = self.get_object(pk)
-        serializer = PollDetailSerializer(poll, context={'request': request})
-        return Response(serializer.data)
+        return Response(PollDetailSerializer(poll, context={'request': request}).data)
+
+    def patch(self, request, pk):
+        poll = self.get_object(pk)
+        if poll.author != request.user:
+            return Response({"error": "You are not allowed to edit this poll."}, status=status.HTTP_403_FORBIDDEN)
+        if poll.has_votes:
+            return Response({"error": "Cannot edit a poll that already has votes."}, status=status.HTTP_400_BAD_REQUEST)
+
+        serializer = PollUpdateSerializer(poll, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(PollDetailSerializer(poll, context={'request': request}).data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def delete(self, request, pk):
         poll = self.get_object(pk)
         if poll.author != request.user:
-            return Response(
-                {"error": "You are not allowed to delete this poll."},
-                status=status.HTTP_403_FORBIDDEN
-            )
+            return Response({"error": "You are not allowed to delete this poll."}, status=status.HTTP_403_FORBIDDEN)
         poll.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class PollVoteAPIView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'poll_vote'
 
     def post(self, request, pk):
         poll = get_object_or_404(Poll, pk=pk, is_active=True)
 
         if poll.author == request.user:
-            return Response(
-                {"error": "You cannot vote on your own poll."},
-                status=status.HTTP_403_FORBIDDEN
-            )
+            return Response({"error": "You cannot vote on your own poll."}, status=status.HTTP_403_FORBIDDEN)
 
-        option_id = request.data.get('option')
-        if not option_id:
-            return Response(
-                {"error": "option field is required."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        if poll.is_expired:
+            return Response({"error": "This poll has closed."}, status=status.HTTP_400_BAD_REQUEST)
 
-        option = get_object_or_404(Option, id=option_id, poll=poll)
+        if Vote.objects.filter(user=request.user, poll=poll).exists():
+            return Response({"error": "You have already voted in this poll."}, status=status.HTTP_400_BAD_REQUEST)
+
+        option_ids = request.data.get('options')
+        if option_ids is None:
+            single = request.data.get('option')
+            option_ids = [single] if single else []
+        if not isinstance(option_ids, list):
+            option_ids = [option_ids]
+        option_ids = [oid for oid in option_ids if oid]
+
+        if not option_ids:
+            return Response({"error": "options field is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not poll.allow_multiple and len(option_ids) > 1:
+            option_ids = option_ids[:1]
+
+        options = Option.objects.filter(id__in=option_ids, poll=poll)
+        if not options.exists():
+            return Response({"error": "Invalid option(s) selected."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            Vote.objects.create(user=request.user, poll=poll, option=option)
+            with transaction.atomic():
+                for option in options:
+                    Vote.objects.create(user=request.user, poll=poll, option=option)
+                    Option.objects.filter(pk=option.pk).update(votes=F('votes') + 1)
         except IntegrityError:
-            return Response(
-                {"error": "You have already voted in this poll."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        option.votes = F('votes') + 1
-        option.save(update_fields=['votes'])
+            return Response({"error": "You have already voted in this poll."}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response({"message": "Vote recorded successfully."}, status=status.HTTP_201_CREATED)
 
@@ -101,5 +160,53 @@ class PollResultsAPIView(APIView):
 
     def get(self, request, pk):
         poll = get_object_or_404(Poll, pk=pk)
-        serializer = PollResultSerializer(poll)
-        return Response(serializer.data)
+        return Response(PollResultSerializer(poll).data)
+
+
+class MyPollsAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        polls = list(_annotate_votes(
+            Poll.objects.filter(author=request.user)
+        ).order_by('-created_at'))
+
+        total_polls = len(polls)
+        total_votes_received = sum(p.total_votes for p in polls)
+        most_voted = max(polls, key=lambda p: p.total_votes) if polls else None
+
+        data = {
+            "total_polls": total_polls,
+            "total_votes_received": total_votes_received,
+            "most_voted_poll": MyPollSerializer(most_voted).data if most_voted else None,
+            "polls": MyPollSerializer(polls, many=True).data,
+        }
+        return Response(data)
+
+
+class CommentListCreateAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        poll = get_object_or_404(Poll, pk=pk, is_active=True)
+        comments = poll.comments.select_related('user').all()
+        return Response(CommentSerializer(comments, many=True).data)
+
+    def post(self, request, pk):
+        poll = get_object_or_404(Poll, pk=pk, is_active=True)
+        serializer = CommentSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(poll=poll, user=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CommentDeleteAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk, comment_id):
+        comment = get_object_or_404(Comment, pk=comment_id, poll_id=pk)
+        if comment.user != request.user:
+            return Response({"error": "You are not allowed to delete this comment."}, status=status.HTTP_403_FORBIDDEN)
+        comment.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

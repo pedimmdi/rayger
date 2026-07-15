@@ -4,12 +4,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const optionLabels = document.querySelectorAll('.option-label');
 
     optionLabels.forEach(function(label) {
-        const input = label.querySelector('input[type="radio"]');
+        const input = label.querySelector('input');
+        if (!input) return;
+
         input.addEventListener('change', function() {
-            optionLabels.forEach(function(l) {
-                l.classList.remove('selected');
-            });
-            label.classList.add('selected');
+            if (input.type === 'radio') {
+                optionLabels.forEach(function(l) {
+                    l.classList.remove('selected');
+                });
+                label.classList.add('selected');
+            } else {
+                label.classList.toggle('selected', input.checked);
+            }
         });
     });
 });

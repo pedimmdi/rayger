@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Polls | Rayger</title>
+    <link rel="stylesheet" href="{% static 'css/polls/my_polls.css' %}">
+    <link rel="stylesheet" href="{% static 'css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    {% include 'partials/header.html' %}
+
+    <div class="container">
+        <h1>My Polls Dashboard</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-poll"></i>
+                <span class="stat-value">{{ total_polls }}</span>
+                <span class="stat-label">Polls Created</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-check-circle"></i>
+                <span class="stat-value">{{ total_votes_received }}</span>
+                <span class="stat-label">Votes Received</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-crown"></i>
+                <span class="stat-value">
+                    {% if most_voted_poll %}{{ most_voted_poll.total_votes }}{% else %}-{% endif %}
+                </span>
+                <span class="stat-label">
+                    {% if most_voted_poll %}Top: {{ most_voted_poll.question|truncatechars:25 }}{% else %}No polls yet{% endif %}
+                </span>
+            </div>
+        </div>
+
+        {% if polls %}
+            <div class="chart-card">
+                <h2>Votes per Poll</h2>
+                <div class="chart-wrapper">
+                    <canvas id="myPollsChart"></canvas>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="polls-list">
+            {% for poll in polls %}
+                <div class="poll-row">
+                    <div class="poll-row-info">
+                        <p class="poll-row-question">{{ poll.question }}</p>
+                        <span class="poll-row-date"><i class="fas fa-calendar"></i> {{ poll.created_at|date:"d M Y" }}</span>
+                    </div>
+                    <div class="poll-row-votes">{{ poll.total_votes }} votes</div>
+                    <div class="poll-row-actions">
+                        <a href="{% url 'polls:poll_results' poll.pk %}" class="btn-small">Results</a>
+                        <a href="{% url 'polls:poll_detail' poll.pk %}" class="btn-small">View</a>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="empty-message">You haven't created any polls yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% include 'partials/footer.html' %}
+
+    {{ chart_data|json_script:"my-polls-chart-data" }}
+    <script src="{% static 'js/polls/my_polls.js' %}"></script>
+</body>
+</html>

@@ -6,9 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ poll.question|truncatechars:60 }} | Rayger</title>
     <link rel="stylesheet" href="{% static 'css/polls/poll_results.css' %}">
+    <link rel="stylesheet" href="{% static 'css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+    {% include 'partials/header.html' %}
     <div class="container">
         <div class="card">
             <div class="header">
@@ -40,6 +44,7 @@
     </div>
 
     {{ chart_data|json_script:"chart-data" }}
+    {% include 'partials/footer.html' %}
     <script src="{% static 'js/polls/poll_results.js' %}"></script>
 </body>
 </html>
