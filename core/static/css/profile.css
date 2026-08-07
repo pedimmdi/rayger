@@ -116,3 +116,55 @@ body {
 .btn-danger:hover {
     background: #dc2626;
 }
+
+.profile-form {
+    margin-bottom: 24px;
+    text-align: left;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 14px;
+    background: #1e2937;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    color: #e2e8f0;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-input:focus {
+    border-color: #60a5fa;
+}
+
+.error-text {
+    color: #f87171;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+    margin-bottom: 8px;
+}
+
+.btn-primary:hover {
+    background: #2563eb;
+}
+
+.messages-container {
+    margin-bottom: 20px;
+}

@@ -18,7 +18,8 @@ from .forms import (
     UserRegistrationForm,
     UserLoginForm,
     PasswordResetRequestForm,
-    PasswordResetConfirmForm
+    PasswordResetConfirmForm,
+    ProfileUpdateForm
 )
 
 
@@ -125,6 +126,24 @@ class PasswordResetConfirmView(View):
         return render(request, 'accounts/password_reset_confirm.html', {'form': form})
 
 
-class ProfileView(LoginRequiredMixin, TemplateView):
+class ProfileView(LoginRequiredMixin, View):
     template_name = 'accounts/profile.html'
     login_url = 'accounts:login'
+
+    def get(self, request):
+        form = ProfileUpdateForm(instance=request.user)
+        return render(request, self.template_name, {
+            'form': form,
+            'user': request.user
+        })
+
+    def post(self, request):
+        form = ProfileUpdateForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Profile updated successfully.")
+            return redirect('accounts:profile')
+        return render(request, self.template_name, {
+            'form': form,
+            'user': request.user
+        })

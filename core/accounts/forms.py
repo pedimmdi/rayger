@@ -48,3 +48,19 @@ class PasswordResetConfirmForm(forms.Form):
             self.add_error('confirm_password', "Passwords do not match.")
 
         return cleaned_data
+
+
+class ProfileUpdateForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['username']
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username', '').strip()
+        if not username:
+            raise forms.ValidationError("Username cannot be empty.")
+        if len(username) < 3:
+            raise forms.ValidationError("Username must be at least 3 characters.")
+        if User.objects.filter(username=username).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("This username is already taken.")
+        return username
