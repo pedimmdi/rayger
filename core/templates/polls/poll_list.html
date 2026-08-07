@@ -57,7 +57,11 @@
                         <span><i class="fas fa-calendar"></i> {{ poll.created_at|date:"d M" }}</span>
                     </div>
                     <a href="{% url 'polls:poll_detail' poll.pk %}" class="btn btn-secondary">
-                        {% if poll.is_expired %}View Results{% else %}Vote Now{% endif %}
+                        {% if poll.is_expired %}
+                            View Results
+                        {% else %}
+                            View Poll
+                        {% endif %}
                     </a>
                 </div>
             {% empty %}

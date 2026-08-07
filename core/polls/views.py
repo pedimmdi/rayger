@@ -134,28 +134,36 @@ class PollUpdateView(LoginRequiredMixin, View):
         return render(request, 'polls/poll_edit.html', {'form': form, 'poll': poll})
 
 
-class PollDetailView(LoginRequiredMixin, View):
-    login_url = 'accounts:login'
-
+class PollDetailView(View):
     def get(self, request, pk):
         poll = get_object_or_404(Poll, pk=pk, is_active=True)
-        has_voted = Vote.objects.filter(user=request.user, poll=poll).exists()
-        is_author = poll.author == request.user
+        has_voted = False
+        is_author = False
+        can_vote = False
+
+        if request.user.is_authenticated:
+            has_voted = Vote.objects.filter(user=request.user, poll=poll).exists()
+            is_author = poll.author_id == request.user.id
+            can_vote = not is_author and not has_voted and poll.is_open
 
         context = {
             'poll': poll,
             'has_voted': has_voted,
             'is_author': is_author,
-            'can_vote': not is_author and not has_voted and poll.is_open,
+            'can_vote': can_vote,
             'comments': poll.comments.select_related('user').all(),
-            'comment_form': CommentForm(),
+            'comment_form': CommentForm() if request.user.is_authenticated else None,
         }
         return render(request, 'polls/poll_detail.html', context)
 
     def post(self, request, pk):
+        if not request.user.is_authenticated:
+            messages.error(request, "You must be logged in to vote.")
+            return redirect('accounts:login')
+
         poll = get_object_or_404(Poll, pk=pk, is_active=True)
 
-        if poll.author == request.user:
+        if poll.author_id == request.user.id:
             messages.error(request, "you cannot vote on your own poll")
             return redirect('polls:poll_detail', pk=poll.pk)
 
@@ -214,6 +222,7 @@ class PollResultsView(View):
             'options': options,
             'total_votes': total_votes,
             'chart_data': chart_data,
+            'is_author': request.user.is_authenticated and poll.author_id == request.user.id,
         }
         return render(request, 'polls/poll_results.html', context)
 

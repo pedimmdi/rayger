@@ -54,23 +54,7 @@
                 </div>
             {% endif %}
 
-            {% if not can_vote %}
-                <div class="status-box">
-                    <i class="fas fa-info-circle"></i>
-                    <p>
-                        {% if is_author %}
-                            This is your poll. You cannot vote on it, but you can view the results.
-                        {% elif poll.is_expired %}
-                            This poll has closed and is no longer accepting votes.
-                        {% else %}
-                            You have already voted in this poll.
-                        {% endif %}
-                    </p>
-                    <a href="{% url 'polls:poll_results' poll.pk %}" class="btn btn-results">
-                        <i class="fas fa-chart-pie"></i> View Results
-                    </a>
-                </div>
-            {% else %}
+            {% if can_vote %}
                 <form method="post" action="{% url 'polls:poll_detail' poll.pk %}" class="vote-form">
                     {% csrf_token %}
                     <div class="options">
@@ -86,10 +70,64 @@
                             </label>
                         {% endfor %}
                     </div>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-check-circle"></i> Submit Vote
-                    </button>
+
+                    <div class="vote-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check-circle"></i> Submit Vote
+                        </button>
+                        <a href="{% url 'polls:poll_results' poll.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-chart-pie"></i> View Results
+                        </a>
+                    </div>
                 </form>
+
+            {% else %}
+                <div class="options readonly-options">
+                    {% for option in poll.options.all %}
+                        <div class="option-label readonly">
+                            <span class="radio-circle"></span>
+                            <span class="option-text">{{ option.text }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="status-box">
+                    {% if poll.is_expired %}
+                        <p>This poll has closed and is no longer accepting votes.</p>
+                        <a href="{% url 'polls:poll_results' poll.pk %}" class="btn btn-results">
+                            <i class="fas fa-chart-pie"></i> View Results
+                        </a>
+
+                    {% elif not user.is_authenticated %}
+                        <p>You need to be logged in to vote on this poll.</p>
+                        <div class="status-actions">
+                            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt"></i> Login to Vote
+                            </a>
+                            <a href="{% url 'polls:poll_results' poll.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-chart-pie"></i> View Results
+                            </a>
+                        </div>
+
+                    {% elif is_author %}
+                        <p>This is your poll. You cannot vote on it.</p>
+                        <a href="{% url 'polls:poll_results' poll.pk %}" class="btn btn-results">
+                            <i class="fas fa-chart-pie"></i> View Results
+                        </a>
+
+                    {% elif has_voted %}
+                        <p>You have already voted in this poll.</p>
+                        <a href="{% url 'polls:poll_results' poll.pk %}" class="btn btn-results">
+                            <i class="fas fa-chart-pie"></i> View Results
+                        </a>
+
+                    {% else %}
+                        <p>Voting is currently not available.</p>
+                        <a href="{% url 'polls:poll_results' poll.pk %}" class="btn btn-results">
+                            <i class="fas fa-chart-pie"></i> View Results
+                        </a>
+                    {% endif %}
+                </div>
             {% endif %}
 
             {% if is_author and not poll.has_votes %}
@@ -117,11 +155,17 @@
             <div class="comments-section">
                 <h2><i class="fas fa-comments"></i> Comments ({{ comments|length }})</h2>
 
-                <form method="post" action="{% url 'polls:comment_create' poll.pk %}" class="comment-form">
-                    {% csrf_token %}
-                    {{ comment_form.text }}
-                    <button type="submit" class="btn-comment">Post Comment</button>
-                </form>
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'polls:comment_create' poll.pk %}" class="comment-form">
+                        {% csrf_token %}
+                        {{ comment_form.text }}
+                        <button type="submit" class="btn-comment">Post Comment</button>
+                    </form>
+                {% else %}
+                    <p class="login-to-comment">
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a> to leave a comment.
+                    </p>
+                {% endif %}
 
                 <div class="comments-list">
                     {% for comment in comments %}
@@ -131,7 +175,7 @@
                                 <span class="comment-date">{{ comment.created_at|date:"M d, Y H:i" }}</span>
                             </div>
                             <p class="comment-text">{{ comment.text }}</p>
-                            {% if comment.user == user %}
+                            {% if user.is_authenticated and comment.user == user %}
                                 <form method="post" action="{% url 'polls:comment_delete' poll.pk comment.id %}"
                                       onsubmit="return confirm('Delete this comment?');" class="comment-delete-form">
                                     {% csrf_token %}

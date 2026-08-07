@@ -34,7 +34,7 @@ class PollListSerializer(serializers.ModelSerializer):
         model = Poll
         fields = [
             'id', 'question', 'author', 'category', 'created_at',
-            'expires_at', 'allow_multiple', 'total_votes', 'is_expired',
+            'expires_at', 'allow_multiple', 'is_active', 'total_votes', 'is_expired',
         ]
 
 

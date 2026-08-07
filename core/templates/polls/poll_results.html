@@ -39,7 +39,7 @@
                 {% endfor %}
             </div>
 
-            <a href="{% url 'polls:poll_list' %}" class="btn-back">← Back to Polls</a>
+            <a href="{% url 'polls:poll_detail' poll.pk %}" class="btn-back">← Back to Poll</a>
         </div>
     </div>
 
