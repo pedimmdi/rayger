@@ -44,6 +44,9 @@
                 {% if poll.allow_multiple %}
                     <span class="badge badge-multi"><i class="fas fa-list-check"></i> Multiple Choice</span>
                 {% endif %}
+                {% if poll.is_private %}
+                    <span class="badge badge-private"><i class="fas fa-eye-slash"></i> Private</span>
+                {% endif %}
             </div>
 
             {% if messages %}

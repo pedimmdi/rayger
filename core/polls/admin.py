@@ -15,8 +15,8 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Poll)
 class PollAdmin(admin.ModelAdmin):
-    list_display = ('question', 'author', 'category', 'created_at', 'expires_at', 'allow_multiple', 'is_active')
-    list_filter = ('is_active', 'allow_multiple', 'category')
+    list_display = ('question', 'author', 'category', 'created_at', 'expires_at', 'allow_multiple', 'is_private', 'is_active')
+    list_filter = ('is_active', 'is_private', 'allow_multiple', 'category')
     search_fields = ('question', 'author__email')
     inlines = [OptionInline]
 

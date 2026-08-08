@@ -12,12 +12,13 @@ class PollCreateForm(forms.ModelForm):
 
     class Meta:
         model = Poll
-        fields = ['question', 'category', 'allow_multiple', 'expires_at']
+        fields = ['question', 'category', 'allow_multiple', 'is_private', 'expires_at']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['category'].required = False
         self.fields['category'].queryset = Category.objects.all()
+        self.fields['is_private'].label = "Private poll (only people with the link can see it)"
         for i in range(8):
             self.fields[f'option_{i}'] = forms.CharField(required=False, max_length=255)
 

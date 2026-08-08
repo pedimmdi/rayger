@@ -46,6 +46,9 @@
                     {% if poll.category %}
                         <span class="category-tag">{{ poll.category.name }}</span>
                     {% endif %}
+                    {% if poll.is_private %}
+                        <span class="private-tag"><i class="fas fa-eye-slash"></i> Private</span>
+                    {% endif %}
                     {% if poll.is_expired %}
                         <span class="closed-tag"><i class="fas fa-lock"></i> Closed</span>
                     {% endif %}

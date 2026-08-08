@@ -25,6 +25,14 @@ class PollListView(ListView):
     def get_queryset(self):
         queryset = _annotate_votes(Poll.objects.filter(is_active=True))
 
+        if self.request.user.is_authenticated:
+            from django.db.models import Q
+            queryset = queryset.filter(
+                Q(is_private=False) | Q(author=self.request.user)
+            )
+        else:
+            queryset = queryset.filter(is_private=False)
+
         query = self.request.GET.get('q', '').strip()
         if query:
             queryset = queryset.filter(question__icontains=query)
@@ -68,6 +76,7 @@ class PollCreateView(LoginRequiredMixin, View):
                 question=form.cleaned_data['question'],
                 category=form.cleaned_data['category'],
                 allow_multiple=form.cleaned_data['allow_multiple'],
+                is_private=form.cleaned_data['is_private'],
                 expires_at=form.cleaned_data['expires_at'],
                 author=request.user
             )
@@ -102,6 +111,7 @@ class PollUpdateView(LoginRequiredMixin, View):
             'question': poll.question,
             'category': poll.category,
             'allow_multiple': poll.allow_multiple,
+            'is_private': poll.is_private,
             'expires_at': poll.expires_at,
         }
         for i, option in enumerate(poll.options.all()):
@@ -121,6 +131,7 @@ class PollUpdateView(LoginRequiredMixin, View):
             poll.question = form.cleaned_data['question']
             poll.category = form.cleaned_data['category']
             poll.allow_multiple = form.cleaned_data['allow_multiple']
+            poll.is_private = form.cleaned_data['is_private']
             poll.expires_at = form.cleaned_data['expires_at']
             poll.save()
 

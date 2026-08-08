@@ -26,6 +26,7 @@ class Poll(models.Model):
     expires_at = models.DateTimeField(null=True, blank=True)
     allow_multiple = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
+    is_private = models.BooleanField(default=False)
 
     def __str__(self):
         return self.question[:80] + "..." if len(self.question) > 80 else self.question

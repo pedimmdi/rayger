@@ -428,3 +428,8 @@ h1 {
     flex: 1;
     min-width: 140px;
 }
+
+.badge-private {
+    background: #4c1d95;
+    color: #c4b5fd;
+}

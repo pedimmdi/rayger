@@ -204,3 +204,14 @@ body {
         flex-direction: column;
     }
 }
+
+.private-tag {
+    background: #4c1d95;
+    color: #c4b5fd;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
