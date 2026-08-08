@@ -38,12 +38,25 @@ class CategoryListAPIView(APIView):
 
 
 class PollListCreateAPIView(ListCreateAPIView):
-    permission_classes = [IsAuthenticated]
     pagination_class = PollPagination
     throttle_classes = [ScopedRateThrottle]
 
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAuthenticated()]
+        return [AllowAny()]
+
     def get_queryset(self):
         queryset = _annotate_votes(Poll.objects.filter(is_active=True))
+
+        # Private polls: only show public ones + user's own private polls
+        from django.db.models import Q
+        if self.request.user.is_authenticated:
+            queryset = queryset.filter(
+                Q(is_private=False) | Q(author=self.request.user)
+            )
+        else:
+            queryset = queryset.filter(is_private=False)
 
         query = self.request.query_params.get('q', '').strip()
         if query:
@@ -79,7 +92,10 @@ class PollListCreateAPIView(ListCreateAPIView):
 
 
 class PollDetailAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method in ['PATCH', 'DELETE']:
+            return [IsAuthenticated()]
+        return [AllowAny()]
 
     def get_object(self, pk):
         return get_object_or_404(Poll, pk=pk, is_active=True)

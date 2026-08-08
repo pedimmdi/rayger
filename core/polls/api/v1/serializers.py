@@ -34,7 +34,8 @@ class PollListSerializer(serializers.ModelSerializer):
         model = Poll
         fields = [
             'id', 'question', 'author', 'category', 'created_at',
-            'expires_at', 'allow_multiple', 'is_active', 'total_votes', 'is_expired',
+            'expires_at', 'allow_multiple', 'is_private', 'is_active',
+            'total_votes', 'is_expired',
         ]
 
 
@@ -52,8 +53,8 @@ class PollDetailSerializer(serializers.ModelSerializer):
         model = Poll
         fields = [
             'id', 'question', 'author', 'category', 'created_at', 'expires_at',
-            'allow_multiple', 'options', 'comments', 'has_voted', 'is_author',
-            'is_expired', 'can_vote',
+            'allow_multiple', 'is_private', 'options', 'comments',
+            'has_voted', 'is_author', 'is_expired', 'can_vote',
         ]
 
     def get_has_voted(self, obj):
@@ -72,6 +73,7 @@ class PollDetailSerializer(serializers.ModelSerializer):
         return not self.get_is_author(obj) and not self.get_has_voted(obj) and obj.is_open
 
 
+
 class PollCreateSerializer(serializers.ModelSerializer):
     options = serializers.ListField(
         child=serializers.CharField(max_length=255),
@@ -82,7 +84,7 @@ class PollCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Poll
-        fields = ['id', 'question', 'category', 'allow_multiple', 'expires_at', 'options']
+        fields = ['id', 'question', 'category', 'allow_multiple', 'is_private', 'expires_at', 'options']
 
     def validate_options(self, value):
         cleaned = [text.strip() for text in value if text.strip()]
@@ -115,7 +117,7 @@ class PollUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Poll
-        fields = ['question', 'category', 'allow_multiple', 'expires_at', 'options']
+        fields = ['question', 'category', 'allow_multiple', 'is_private', 'expires_at', 'options']
 
     def validate_options(self, value):
         cleaned = [text.strip() for text in value if text.strip()]
@@ -176,4 +178,7 @@ class MyPollSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Poll
-        fields = ['id', 'question', 'category', 'created_at', 'expires_at', 'is_active', 'total_votes']
+        fields = [
+            'id', 'question', 'category', 'created_at', 'expires_at',
+            'is_active', 'is_private', 'total_votes'
+        ]
