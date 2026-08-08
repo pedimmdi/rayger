@@ -85,7 +85,7 @@ class PollCreateView(LoginRequiredMixin, View):
             for option_text in form.cleaned_options:
                 Option.objects.create(poll=poll, text=option_text)
 
-            messages.success(request, "the poll was created successfully")
+            messages.success(request, "The poll was created successfully.")
             return redirect('polls:poll_detail', pk=poll.pk)
 
         return render(request, 'polls/poll_create.html', {'form': form})
@@ -97,9 +97,9 @@ class PollUpdateView(LoginRequiredMixin, View):
     def _get_editable_poll(self, request, pk):
         poll = get_object_or_404(Poll, pk=pk)
         if poll.author != request.user:
-            return None, "you are not allowed to edit this poll"
+            return None, "You are not allowed to edit this poll."
         if poll.has_votes:
-            return None, "cannot edit a poll that already has votes"
+            return None, "Cannot edit a poll that already has votes."
         return poll, None
 
     def get(self, request, pk):
@@ -140,7 +140,7 @@ class PollUpdateView(LoginRequiredMixin, View):
             for option_text in form.cleaned_options:
                 Option.objects.create(poll=poll, text=option_text)
 
-            messages.success(request, "poll updated successfully")
+            messages.success(request, "Poll updated successfully.")
             return redirect('polls:poll_detail', pk=poll.pk)
 
         return render(request, 'polls/poll_edit.html', {'form': form, 'poll': poll})
@@ -176,20 +176,20 @@ class PollDetailView(View):
         poll = get_object_or_404(Poll, pk=pk, is_active=True)
 
         if poll.author_id == request.user.id:
-            messages.error(request, "you cannot vote on your own poll")
+            messages.error(request, "You cannot vote on your own poll.")
             return redirect('polls:poll_detail', pk=poll.pk)
 
         if poll.is_expired:
-            messages.error(request, "this poll has closed and is no longer accepting votes")
+            messages.error(request, "This poll has closed and is no longer accepting votes.")
             return redirect('polls:poll_detail', pk=poll.pk)
 
         if Vote.objects.filter(user=request.user, poll=poll).exists():
-            messages.error(request, "you have already voted in this poll")
+            messages.error(request, "You have already voted in this poll.")
             return redirect('polls:poll_detail', pk=poll.pk)
 
         option_ids = request.POST.getlist('option')
         if not option_ids:
-            messages.error(request, "please select an option")
+            messages.error(request, "Please select an option.")
             return redirect('polls:poll_detail', pk=poll.pk)
 
         if not poll.allow_multiple and len(option_ids) > 1:
@@ -197,7 +197,7 @@ class PollDetailView(View):
 
         options = Option.objects.filter(id__in=option_ids, poll=poll)
         if not options.exists():
-            messages.error(request, "invalid option selected")
+            messages.error(request, "Invalid option selected.")
             return redirect('polls:poll_detail', pk=poll.pk)
 
         try:
@@ -206,12 +206,12 @@ class PollDetailView(View):
                     Vote.objects.create(user=request.user, poll=poll, option=option)
                     Option.objects.filter(pk=option.pk).update(votes=F('votes') + 1)
         except IntegrityError:
-            messages.error(request, "you have already voted in this poll")
+            messages.error(request, "You have already voted in this poll.")
             return redirect('polls:poll_detail', pk=poll.pk)
 
         broadcast_poll_update(poll)
 
-        messages.success(request, "your vote has been recorded")
+        messages.success(request, "Your vote has been recorded.")
         return redirect('polls:poll_results', pk=poll.pk)
 
 
@@ -248,11 +248,13 @@ class PollDeleteView(LoginRequiredMixin, View):
         poll = get_object_or_404(Poll, pk=pk)
 
         if poll.author != request.user:
-            messages.error(request, "you are not allowed to delete this poll")
+            messages.error(request, "You are not allowed to delete this poll.")
             return redirect('polls:poll_detail', pk=poll.pk)
 
-        poll.delete()
-        messages.success(request, "poll deleted successfully")
+        poll.is_active = False
+        poll.save(update_fields=['is_active'])
+
+        messages.success(request, "Poll deleted successfully.")
         return redirect('polls:poll_list')
 
 
@@ -264,9 +266,9 @@ class CommentCreateView(LoginRequiredMixin, View):
         form = CommentForm(request.POST)
         if form.is_valid():
             Comment.objects.create(poll=poll, user=request.user, text=form.cleaned_data['text'])
-            messages.success(request, "comment posted")
+            messages.success(request, "Comment posted.")
         else:
-            messages.error(request, "comment cannot be empty")
+            messages.error(request, "Comment cannot be empty.")
         return redirect('polls:poll_detail', pk=poll.pk)
 
 
@@ -276,10 +278,10 @@ class CommentDeleteView(LoginRequiredMixin, View):
     def post(self, request, pk, comment_id):
         comment = get_object_or_404(Comment, pk=comment_id, poll_id=pk)
         if comment.user != request.user:
-            messages.error(request, "you are not allowed to delete this comment")
+            messages.error(request, "You are not allowed to delete this comment.")
             return redirect('polls:poll_detail', pk=pk)
         comment.delete()
-        messages.success(request, "comment deleted")
+        messages.success(request, "Comment deleted.")
         return redirect('polls:poll_detail', pk=pk)
 
 
@@ -294,17 +296,20 @@ class MyPollsView(LoginRequiredMixin, TemplateView):
             Poll.objects.filter(author=self.request.user)
         ).order_by('-created_at'))
 
+        active_polls = [p for p in polls if p.is_active]
         total_polls = len(polls)
+        total_active = len(active_polls)
         total_votes_received = sum(p.total_votes for p in polls)
         most_voted_poll = max(polls, key=lambda p: p.total_votes) if polls else None
 
         chart_data = [
-            {'label': p.question[:25], 'votes': p.total_votes} for p in polls
+            {'label': p.question[:25], 'votes': p.total_votes} for p in active_polls
         ]
 
         context.update({
             'polls': polls,
             'total_polls': total_polls,
+            'total_active': total_active,
             'total_votes_received': total_votes_received,
             'most_voted_poll': most_voted_poll,
             'chart_data': chart_data,

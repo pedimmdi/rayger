@@ -21,10 +21,15 @@
             <div class="stat-card">
                 <i class="fas fa-poll"></i>
                 <span class="stat-value">{{ total_polls }}</span>
-                <span class="stat-label">Polls Created</span>
+                <span class="stat-label">Total Polls</span>
             </div>
             <div class="stat-card">
                 <i class="fas fa-check-circle"></i>
+                <span class="stat-value">{{ total_active }}</span>
+                <span class="stat-label">Active Polls</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-vote-yea"></i>
                 <span class="stat-value">{{ total_votes_received }}</span>
                 <span class="stat-label">Votes Received</span>
             </div>
@@ -34,14 +39,14 @@
                     {% if most_voted_poll %}{{ most_voted_poll.total_votes }}{% else %}-{% endif %}
                 </span>
                 <span class="stat-label">
-                    {% if most_voted_poll %}Top: {{ most_voted_poll.question|truncatechars:25 }}{% else %}No polls yet{% endif %}
+                    {% if most_voted_poll %}Top: {{ most_voted_poll.question|truncatechars:20 }}{% else %}No polls yet{% endif %}
                 </span>
             </div>
         </div>
 
-        {% if polls %}
+        {% if chart_data %}
             <div class="chart-card">
-                <h2>Votes per Poll</h2>
+                <h2>Votes per Active Poll</h2>
                 <div class="chart-wrapper">
                     <canvas id="myPollsChart"></canvas>
                 </div>
@@ -50,15 +55,31 @@
 
         <div class="polls-list">
             {% for poll in polls %}
-                <div class="poll-row">
+                <div class="poll-row {% if not poll.is_active %}poll-row-deleted{% endif %}">
                     <div class="poll-row-info">
-                        <p class="poll-row-question">{{ poll.question }}</p>
+                        <p class="poll-row-question">
+                            {{ poll.question }}
+                            {% if poll.is_private %}
+                                <span class="tag tag-private"><i class="fas fa-eye-slash"></i> Private</span>
+                            {% endif %}
+                            {% if not poll.is_active %}
+                                <span class="tag tag-deleted">Deleted</span>
+                            {% elif poll.is_expired %}
+                                <span class="tag tag-closed">Closed</span>
+                            {% else %}
+                                <span class="tag tag-active">Active</span>
+                            {% endif %}
+                        </p>
                         <span class="poll-row-date"><i class="fas fa-calendar"></i> {{ poll.created_at|date:"d M Y" }}</span>
                     </div>
                     <div class="poll-row-votes">{{ poll.total_votes }} votes</div>
                     <div class="poll-row-actions">
-                        <a href="{% url 'polls:poll_results' poll.pk %}" class="btn-small">Results</a>
-                        <a href="{% url 'polls:poll_detail' poll.pk %}" class="btn-small">View</a>
+                        {% if poll.is_active %}
+                            <a href="{% url 'polls:poll_results' poll.pk %}" class="btn-small">Results</a>
+                            <a href="{% url 'polls:poll_detail' poll.pk %}" class="btn-small">View</a>
+                        {% else %}
+                            <span class="btn-small btn-disabled">Deleted</span>
+                        {% endif %}
                     </div>
                 </div>
             {% empty %}

@@ -160,3 +160,44 @@ h1 {
         text-align: center;
     }
 }
+
+.tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    vertical-align: middle;
+}
+
+.tag-private {
+    background: #4c1d95;
+    color: #c4b5fd;
+}
+
+.tag-active {
+    background: #14532d;
+    color: #86efac;
+}
+
+.tag-closed {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+.tag-deleted {
+    background: #374151;
+    color: #9ca3af;
+}
+
+.poll-row-deleted {
+    opacity: 0.6;
+}
+
+.btn-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: default;
+}

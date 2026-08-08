@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{% static 'css/header.css' %}">
     <link rel="stylesheet" href="{% static 'css/footer.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
 </head>
 <body>
     {% include 'partials/header.html' %}
@@ -18,7 +19,13 @@
             <h1>Polls</h1>
             <a href="{% url 'polls:poll_create' %}" class="btn btn-primary">Create New Poll</a>
         </div>
-
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
         <form method="get" class="filters-bar">
             <input type="text" name="q" placeholder="Search polls..." value="{{ current_query }}">
 

@@ -122,8 +122,11 @@ class PollDetailAPIView(APIView):
         poll = self.get_object(pk)
         if poll.author != request.user:
             return Response({"error": "You are not allowed to delete this poll."}, status=status.HTTP_403_FORBIDDEN)
-        poll.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+
+        poll.is_active = False
+        poll.save(update_fields=['is_active'])
+
+        return Response({"message": "Poll deleted successfully."}, status=status.HTTP_200_OK)
 
 
 class PollVoteAPIView(APIView):
@@ -190,12 +193,15 @@ class MyPollsAPIView(APIView):
             Poll.objects.filter(author=request.user)
         ).order_by('-created_at'))
 
+        active_polls = [p for p in polls if p.is_active]
         total_polls = len(polls)
+        total_active = len(active_polls)
         total_votes_received = sum(p.total_votes for p in polls)
         most_voted = max(polls, key=lambda p: p.total_votes) if polls else None
 
         data = {
             "total_polls": total_polls,
+            "total_active": total_active,
             "total_votes_received": total_votes_received,
             "most_voted_poll": MyPollSerializer(most_voted).data if most_voted else None,
             "polls": MyPollSerializer(polls, many=True).data,
