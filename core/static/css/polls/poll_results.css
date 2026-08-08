@@ -3,10 +3,13 @@ body {
     font-family: 'Tahoma', 'Arial', sans-serif;
     color: #e2e8f0;
     min-height: 100vh;
-    padding: 40px 20px;
 }
 
-.container { max-width: 820px; margin: 0 auto; }
+.container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
 
 .card {
     background: rgba(15, 23, 42, 0.95);

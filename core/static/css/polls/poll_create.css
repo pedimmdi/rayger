@@ -9,12 +9,12 @@ body {
     font-family: 'Tahoma', 'Arial', sans-serif;
     color: #e2e8f0;
     min-height: 100vh;
-    padding: 20px;
 }
 
 .container {
     max-width: 700px;
-    margin: 20px auto 0;
+    margin: 0 auto;
+    padding: 30px 20px;
 }
 
 .card {
@@ -74,6 +74,7 @@ h1 {
     border-radius: 12px;
     color: white;
     font-size: 15px;
+    color-scheme: dark;
 }
 
 .checkbox-row {
@@ -166,4 +167,18 @@ h1 {
 
 .btn:hover {
     background: #1d4ed8;
+}
+
+.form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(64%) sepia(72%) saturate(1800%) hue-rotate(191deg) brightness(1.05);
+    cursor: pointer;
+    opacity: 1;
+}
+
+.form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+    filter: invert(70%) sepia(80%) saturate(2000%) hue-rotate(191deg) brightness(1.15);
+}
+
+.form-group input[type="datetime-local"] {
+    color-scheme: dark;
 }

@@ -18,7 +18,7 @@
         <div class="card">
 
             <div class="poll-meta">
-                <span><i class="fas fa-user"></i> {{ poll.author }}</span>
+                <span><i class="fas fa-user"></i> {{ poll.author.username }}</span>
                 <span><i class="fas fa-calendar"></i> {{ poll.created_at|date:"M d, Y" }}</span>
                 {% if poll.category %}
                     <span><i class="fas fa-tag"></i> {{ poll.category.name }}</span>
@@ -174,7 +174,7 @@
                     {% for comment in comments %}
                         <div class="comment-item">
                             <div class="comment-header">
-                                <span class="comment-user"><i class="fas fa-user-circle"></i> {{ comment.user.email }}</span>
+                                <span class="comment-user"><i class="fas fa-user-circle"></i> {{ comment.user.username }}</span>
                                 <span class="comment-date">{{ comment.created_at|date:"M d, Y H:i" }}</span>
                             </div>
                             <p class="comment-text">{{ comment.text }}</p>

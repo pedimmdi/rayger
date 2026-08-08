@@ -107,6 +107,9 @@ body {
     border-radius: 20px;
     padding: 25px;
     transition: transform 0.3s;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
 .poll-card:hover {
@@ -114,35 +117,23 @@ body {
 }
 
 .category-tag {
-    display: inline-block;
     background: rgba(59, 130, 246, 0.12);
     color: #93c5fd;
     border: 1px solid rgba(59, 130, 246, 0.3);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-    margin-right: 6px;
 }
 
 .closed-tag {
-    display: inline-block;
     background: rgba(239, 68, 68, 0.12);
     color: #fca5a5;
     border: 1px solid rgba(239, 68, 68, 0.3);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 10px;
 }
 
 .question {
     font-size: 18px;
     line-height: 1.5;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     color: #e2e8f0;
+    flex-grow: 1;
 }
 
 .meta {
@@ -165,6 +156,7 @@ body {
     color: white;
     width: 100%;
     text-align: center;
+    margin-top: auto;
 }
 
 .btn-secondary:hover {
@@ -208,10 +200,18 @@ body {
 .private-tag {
     background: #4c1d95;
     color: #c4b5fd;
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 20px;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+.category-tag,
+.private-tag,
+.closed-tag {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin: 0;
 }

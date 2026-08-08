@@ -50,22 +50,26 @@
         <div class="polls-grid">
             {% for poll in polls %}
                 <div class="poll-card">
-                    {% if poll.category %}
-                        <span class="category-tag">{{ poll.category.name }}</span>
-                    {% endif %}
-                    {% if poll.is_private %}
-                        <span class="private-tag"><i class="fas fa-eye-slash"></i> Private</span>
-                    {% endif %}
-                    {% if poll.is_expired %}
-                        <span class="closed-tag"><i class="fas fa-lock"></i> Closed</span>
-                    {% endif %}
+                    <div class="card-tags">
+                        {% if poll.category %}
+                            <span class="category-tag">{{ poll.category.name }}</span>
+                        {% endif %}
+                        {% if poll.is_private %}
+                            <span class="private-tag"><i class="fas fa-eye-slash"></i> Private</span>
+                        {% endif %}
+                        {% if poll.is_expired %}
+                            <span class="closed-tag"><i class="fas fa-lock"></i> Closed</span>
+                        {% endif %}
+                    </div>
 
                     <p class="question">{{ poll.question }}</p>
+
                     <div class="meta">
-                        <span><i class="fas fa-user"></i> {{ poll.author }}</span>
+                        <span><i class="fas fa-user"></i> {{ poll.author.username }}</span>
                         <span><i class="fas fa-check-circle"></i> {{ poll.total_votes }} votes</span>
                         <span><i class="fas fa-calendar"></i> {{ poll.created_at|date:"d M" }}</span>
                     </div>
+
                     <a href="{% url 'polls:poll_detail' poll.pk %}" class="btn btn-secondary">
                         {% if poll.is_expired %}
                             View Results

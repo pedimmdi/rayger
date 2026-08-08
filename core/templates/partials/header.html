@@ -7,7 +7,7 @@
                 <a href="{% url 'polls:poll_list' %}">All Polls</a>
                 <a href="{% url 'polls:my_polls' %}">My Polls</a>
                 <a href="{% url 'accounts:profile' %}" class="profile-link">
-                    <i class="fas fa-user-circle"></i> <span>{{ user.email }}</span>
+                    <i class="fas fa-user-circle"></i> <span>{{ user.username }}</span>
                 </a>
                 <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
                     {% csrf_token %}
