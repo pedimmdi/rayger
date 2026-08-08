@@ -22,6 +22,7 @@ from .serializers import (
     CommentSerializer,
 )
 from .pagination import PollPagination
+from ...utils import broadcast_poll_update
 
 
 def _annotate_votes(queryset):
@@ -167,6 +168,8 @@ class PollVoteAPIView(APIView):
                     Option.objects.filter(pk=option.pk).update(votes=F('votes') + 1)
         except IntegrityError:
             return Response({"error": "You have already voted in this poll."}, status=status.HTTP_400_BAD_REQUEST)
+
+        broadcast_poll_update(poll)
 
         return Response({"message": "Vote recorded successfully."}, status=status.HTTP_201_CREATED)
 

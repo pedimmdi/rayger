@@ -8,6 +8,7 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 from .models import Poll, Option, Vote, Category, Comment
 from .forms import PollCreateForm, PollEditForm, CommentForm
+from .utils import broadcast_poll_update
 
 
 def _annotate_votes(queryset):
@@ -207,6 +208,8 @@ class PollDetailView(View):
         except IntegrityError:
             messages.error(request, "you have already voted in this poll")
             return redirect('polls:poll_detail', pk=poll.pk)
+
+        broadcast_poll_update(poll)
 
         messages.success(request, "your vote has been recorded")
         return redirect('polls:poll_results', pk=poll.pk)

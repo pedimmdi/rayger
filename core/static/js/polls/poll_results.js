@@ -5,23 +5,20 @@ document.addEventListener('DOMContentLoaded', function() {
     const dataScript = document.getElementById('chart-data');
     if (!ctx || !dataScript) return;
 
-    const chartData = JSON.parse(dataScript.textContent);
-
-    const labels = chartData.map(item => item.label);
-    const data = chartData.map(item => item.percentage);
+    let chartData = JSON.parse(dataScript.textContent);
 
     const colors = [
         '#3b82f6', '#f97316', '#22c55e', '#e11d48',
         '#a855f7', '#eab308', '#06b6d4', '#ec4899'
     ];
 
-    new Chart(ctx, {
+    const chart = new Chart(ctx, {
         type: 'pie',
         data: {
-            labels: labels,
+            labels: chartData.map(item => item.label),
             datasets: [{
-                data: data,
-                backgroundColor: colors.slice(0, labels.length),
+                data: chartData.map(item => item.percentage),
+                backgroundColor: colors.slice(0, chartData.length),
                 borderColor: '#0f172a',
                 borderWidth: 3
             }]
@@ -42,9 +39,50 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             },
             animation: {
-                duration: 1800,
+                duration: 800,
                 easing: 'easeOutQuart'
             }
         }
     });
+
+    // Live update via WebSocket
+    const pollId = window.location.pathname.split('/')[1];
+    const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const socket = new WebSocket(`${protocol}://${window.location.host}/ws/poll/${pollId}/`);
+
+    socket.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+
+        // Update total votes text
+        const totalVotesEl = document.querySelector('.total-votes strong');
+        if (totalVotesEl) {
+            totalVotesEl.textContent = data.total_votes;
+        }
+
+        // Update progress bars and percentages
+        data.options.forEach(function(option) {
+            const items = document.querySelectorAll('.result-item');
+            items.forEach(function(item) {
+                const textEl = item.querySelector('.option-text');
+                if (textEl && textEl.textContent.trim() === option.label) {
+                    const percentEl = item.querySelector('.percentage');
+                    const barEl = item.querySelector('.progress-bar');
+                    const votesEl = item.querySelector('.votes');
+
+                    if (percentEl) percentEl.textContent = option.percentage + '%';
+                    if (barEl) barEl.style.width = option.percentage + '%';
+                    if (votesEl) votesEl.textContent = option.votes + ' votes';
+                }
+            });
+        });
+
+        // Update chart
+        chart.data.labels = data.options.map(o => o.label);
+        chart.data.datasets[0].data = data.options.map(o => o.percentage);
+        chart.update();
+    };
+
+    socket.onclose = function() {
+        console.log('WebSocket closed');
+    };
 });
