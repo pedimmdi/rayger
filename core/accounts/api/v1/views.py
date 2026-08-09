@@ -11,6 +11,7 @@ from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.conf import settings
 from django.urls import reverse
+from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from .serializers import (
     UserRegistrationSerializer,
@@ -22,6 +23,7 @@ from .serializers import (
 from accounts.models import User
 
 
+@extend_schema(tags=['Auth'], summary='Register')
 class RegisterAPIView(APIView):
     permission_classes = [AllowAny]
 
@@ -36,6 +38,7 @@ class RegisterAPIView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(tags=['Auth'], summary='Login (JWT)')
 class LoginAPIView(APIView):
     permission_classes = [AllowAny]
 
@@ -58,6 +61,7 @@ class LoginAPIView(APIView):
         return Response({"error": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)
 
 
+@extend_schema(tags=['Auth'], summary='Logout (blacklist refresh token)')
 class LogoutAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -72,6 +76,7 @@ class LogoutAPIView(APIView):
             return Response({"error": "Invalid token"}, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(tags=['Auth'], summary='Request password reset')
 class PasswordResetRequestAPIView(APIView):
     permission_classes = [AllowAny]
 
@@ -111,6 +116,7 @@ class PasswordResetRequestAPIView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(tags=['Auth'], summary='Confirm password reset')
 class PasswordResetConfirmAPIView(APIView):
     permission_classes = [AllowAny]
 
@@ -125,6 +131,10 @@ class PasswordResetConfirmAPIView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema_view(
+    get=extend_schema(tags=['Auth'], summary='Get profile'),
+    patch=extend_schema(tags=['Auth'], summary='Update profile'),
+)
 class UserProfileAPIView(APIView):
     permission_classes = [IsAuthenticated]
 

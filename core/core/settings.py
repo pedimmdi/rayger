@@ -47,11 +47,13 @@ INSTALLED_APPS = [
     'channels',
     'accounts',
     'polls',
+    'drf_spectacular',
 ]
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
@@ -69,6 +71,27 @@ REST_FRAMEWORK = {
         'poll_create': '10/hour',
         'poll_vote': '20/minute',
     },
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Rayger API',
+    'DESCRIPTION': (
+        'API for Rayger — create polls, vote, and get real-time results.\n\n'
+        '## Authentication\n'
+        'Most write endpoints require JWT. Obtain tokens via `/api/v1/accounts/login/`.\n'
+        'Send header: `Authorization: Bearer <access_token>`\n\n'
+        '## Public endpoints\n'
+        'List, detail and results are public. Private polls are hidden from the list '
+        'but accessible by direct ID.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'TAGS': [
+        {'name': 'Auth', 'description': 'Registration, login, profile and password reset'},
+        {'name': 'Polls', 'description': 'Create, list, vote and results'},
+        {'name': 'Comments', 'description': 'Poll comments'},
+    ],
 }
 
 from datetime import timedelta

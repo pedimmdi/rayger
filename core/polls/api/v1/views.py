@@ -9,6 +9,8 @@ from django.db import IntegrityError, transaction
 from django.db.models import F, Sum, Value, IntegerField
 from django.db.models.functions import Coalesce
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter, OpenApiExample
+from drf_spectacular.types import OpenApiTypes
 
 from ...models import Poll, Option, Vote, Category, Comment
 from .serializers import (
@@ -31,6 +33,10 @@ def _annotate_votes(queryset):
     )
 
 
+@extend_schema(
+    tags=['Polls'],
+    summary='List categories',
+)
 class CategoryListAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -38,6 +44,23 @@ class CategoryListAPIView(APIView):
         return Response(CategorySerializer(Category.objects.all(), many=True).data)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        tags=['Polls'],
+        summary='List polls',
+        description='Returns public polls. Authenticated users also see their own private polls.',
+        parameters=[
+            OpenApiParameter(name='q', type=OpenApiTypes.STR, location=OpenApiParameter.QUERY, description='Search in question'),
+            OpenApiParameter(name='category', type=OpenApiTypes.STR, location=OpenApiParameter.QUERY, description='Category slug'),
+            OpenApiParameter(name='sort', type=OpenApiTypes.STR, location=OpenApiParameter.QUERY, description='newest | trending | ending_soon'),
+        ],
+    ),
+    post=extend_schema(
+        tags=['Polls'],
+        summary='Create poll',
+        description='Create a new poll. Requires authentication.',
+    ),
+)
 class PollListCreateAPIView(ListCreateAPIView):
     pagination_class = PollPagination
     throttle_classes = [ScopedRateThrottle]
@@ -92,6 +115,11 @@ class PollListCreateAPIView(ListCreateAPIView):
         return self.get_throttle_scope()
 
 
+@extend_schema_view(
+    get=extend_schema(tags=['Polls'], summary='Poll detail'),
+    patch=extend_schema(tags=['Polls'], summary='Update poll'),
+    delete=extend_schema(tags=['Polls'], summary='Soft delete poll'),
+)
 class PollDetailAPIView(APIView):
     def get_permissions(self):
         if self.request.method in ['PATCH', 'DELETE']:
@@ -129,6 +157,11 @@ class PollDetailAPIView(APIView):
         return Response({"message": "Poll deleted successfully."}, status=status.HTTP_200_OK)
 
 
+@extend_schema(
+    tags=['Polls'],
+    summary='Vote on a poll',
+    description='Submit one or more option IDs. Requires authentication.',
+)
 class PollVoteAPIView(APIView):
     permission_classes = [IsAuthenticated]
     throttle_classes = [ScopedRateThrottle]
@@ -177,6 +210,11 @@ class PollVoteAPIView(APIView):
         return Response({"message": "Vote recorded successfully."}, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    tags=['Polls'],
+    summary='Poll results',
+    description='Returns vote counts and percentages. Public access.',
+)
 class PollResultsAPIView(APIView):
     permission_classes = [AllowAny]
 
@@ -184,7 +222,10 @@ class PollResultsAPIView(APIView):
         poll = get_object_or_404(Poll, pk=pk)
         return Response(PollResultSerializer(poll).data)
 
-
+@extend_schema(
+    tags=['Polls'],
+    summary='My polls dashboard',
+)
 class MyPollsAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -209,6 +250,10 @@ class MyPollsAPIView(APIView):
         return Response(data)
 
 
+@extend_schema_view(
+    get=extend_schema(tags=['Comments'], summary='List comments'),
+    post=extend_schema(tags=['Comments'], summary='Add comment'),
+)
 class CommentListCreateAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -226,6 +271,10 @@ class CommentListCreateAPIView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(
+    tags=['Comments'],
+    summary='Delete comment',
+)
 class CommentDeleteAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
