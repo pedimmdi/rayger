@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Static files collected by collectstatic
+staticfiles/
+core/staticfiles/
