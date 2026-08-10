@@ -1,5 +1,7 @@
 # Rayger
 
+![CI](https://github.com/pedimmdi/rayger/actions/workflows/ci.yml/badge.svg)
+
 **Create polls. Get real answers.**
 
 A modern full-stack real-time polling platform built with Django & Django REST Framework.  
