@@ -2,37 +2,52 @@
 
 **Create polls. Get real answers.**
 
-A full-stack polling platform built with Django and Django REST Framework.  
-Supports public & private polls, real-time results, JWT authentication, and a clean dark UI.
+A modern full-stack real-time polling platform built with Django & Django REST Framework.  
+Supports public & private polls, live results via WebSockets, JWT authentication, and a clean dark UI.
+
+---
+
+## Screenshots
+
+| Home | Create Poll |
+|:---:|:---:|
+| ![Home](docs/screenshots/Home.png) | ![Create](docs/screenshots/Create.png) |
+
+| Poll Detail | Results |
+|:---:|:---:|
+| ![Poll](docs/screenshots/Poll.png) | ![Results](docs/screenshots/Results.png) |
+
+![Live Results](docs/screenshots/Results2.png)
 
 ---
 
 ## Features
 
-- **Authentication** — email-based accounts, JWT (access + refresh), password reset
-- **Polls** — create, edit, soft-delete, multiple choice, optional expiration
-- **Private polls** — hidden from public list, accessible via direct link
-- **Voting** — one vote per user, author cannot vote on own poll
-- **Real-time results** — live updates with Django Channels + WebSockets
-- **Comments** — post and delete comments on polls
-- **Categories** — filter and organize polls
-- **Search & sort** — by newest, trending, ending soon
-- **API** — full REST API with pagination and throttling
-- **Docs** — Swagger UI and ReDoc (OpenAPI 3)
-- **UI** — dark minimal design, responsive layout, Chart.js charts
+- **Authentication** — Email-based accounts, JWT (access + refresh), password reset
+- **Polls** — Create, edit, soft-delete, multiple choice, optional expiration
+- **Private polls** — Hidden from public list, accessible via direct link
+- **Voting** — One vote per user, author cannot vote on own poll
+- **Real-time results** — Live updates with Django Channels + WebSockets
+- **Comments** — Post and delete comments on polls
+- **Categories** — Filter and organize polls
+- **Search & sort** — By newest, trending, ending soon
+- **API** — Full REST API with pagination and throttling
+- **Docs** — Swagger UI & ReDoc (OpenAPI 3)
+- **UI** — Dark minimal design, responsive layout, Chart.js charts
 
 ---
 
 ## Tech Stack
 
-| Area | Stack |
-|------|--------|
-| Backend | Django 5.2, Django REST Framework, SimpleJWT |
-| Real-time | Django Channels, Daphne |
-| API Docs | drf-spectacular |
-| Frontend | Django Templates, Chart.js, Font Awesome |
-| Database | SQLite (development) |
-| Deploy | Docker, docker-compose |
+| Area          | Stack                                      |
+|---------------|--------------------------------------------|
+| Backend       | Django 5.2, Django REST Framework, SimpleJWT |
+| Real-time     | Django Channels, Daphne, Redis             |
+| API Docs      | drf-spectacular                            |
+| Frontend      | Django Templates, Chart.js, Font Awesome   |
+| Database      | PostgreSQL (Docker) / SQLite (local)       |
+| Static Files  | WhiteNoise                                 |
+| Deploy        | Docker, docker-compose                     |
 
 ---
 
@@ -41,11 +56,12 @@ Supports public & private polls, real-time results, JWT authentication, and a cl
 ```text
 rayger/
 ├── core/
-│   ├── accounts/           # User model, auth views, JWT API
+│   ├── accounts/           # Custom User model, auth views, JWT API
 │   ├── polls/              # Polls, votes, comments, Channels consumer
 │   ├── templates/          # HTML templates
 │   ├── static/             # CSS, JS
 │   └── core/               # settings, urls, asgi, wsgi
+├── docs/screenshots/       # Project screenshots
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
@@ -75,7 +91,6 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 
 ```bash
 pip install -r requirements.txt
-pip install drf-spectacular==0.28.0   # if not already in requirements.txt
 ```
 
 ### 4. Environment
@@ -106,7 +121,7 @@ Run with runserver (HTTP only):
 python manage.py runserver
 ```
 
-Or with Daphne (HTTP + WebSockets for live results):
+Or with Daphne (HTTP + WebSockets):
 
 ```bash
 daphne -b 0.0.0.0 -p 8000 core.asgi:application
@@ -116,7 +131,7 @@ Open: [http://127.0.0.1:8000](http://127.0.0.1:8000)
 
 ---
 
-## Docker
+## Docker (Recommended)
 
 ```bash
 cp .env.example .env
@@ -124,10 +139,16 @@ cp .env.example .env
 docker compose up --build
 ```
 
+This will start:
+- **web** (Django + Daphne)
+- **db** (PostgreSQL 16)
+- **redis** (for Channels)
+
 App will be available at [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-> Note: `.env` for docker-compose is expected at the project root.  
-> For local Django, keep `.env` next to `manage.py` (`core/.env`).
+> Note:  
+> - `.env` for docker-compose → project root  
+> - For local Django → `core/.env`
 
 ---
 
@@ -174,7 +195,7 @@ curl http://127.0.0.1:8000/api/v1/polls/me/ \
 | GET | `/api/v1/polls/me/` | Auth | My polls dashboard |
 | GET/POST | `/api/v1/polls/{id}/comments/` | Auth | Comments |
 
-Query params for list: `q`, `category`, `sort` (`newest` | `trending` | `ending_soon`)
+Query params for list: `q`, `category`, `sort` (`newest` \| `trending` \| `ending_soon`)
 
 ---
 
@@ -200,12 +221,6 @@ ws://127.0.0.1:8000/ws/poll/<poll_id>/
 After each vote, connected clients receive updated vote counts and percentages.
 
 Use Daphne (or Docker) so WebSockets work correctly.
-
----
-
-## Screenshots
-
-> Add screenshots here after deployment (home, poll detail, results, Swagger).
 
 ---
 
