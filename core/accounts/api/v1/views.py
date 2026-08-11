@@ -82,10 +82,17 @@ class PasswordResetRequestAPIView(APIView):
 
     def post(self, request):
         serializer = PasswordResetRequestSerializer(data=request.data)
-        if serializer.is_valid():
-            email = serializer.validated_data['email']
-            user = User.objects.get(email=email)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+        email = serializer.validated_data['email']
+        user = User.objects.filter(email=email).first()
+
+        response_message = {
+            "message": "If an account with this email exists, a password reset link has been sent."
+        }
+
+        if user is not None:
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = PasswordResetTokenGenerator().make_token(user)
 
@@ -104,16 +111,10 @@ class PasswordResetRequestAPIView(APIView):
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[user.email],
                 html_message=email_body,
-                fail_silently=False,
+                fail_silently=True,
             )
 
-            return Response({
-                "message": "Password recovery link has been sent to your email.",
-                "uidb64": uid,
-                "token": token,
-            }, status=status.HTTP_200_OK)
-
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response(response_message, status=status.HTTP_200_OK)
 
 
 @extend_schema(tags=['Auth'], summary='Confirm password reset')
